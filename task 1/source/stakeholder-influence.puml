@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam defaultFontColor #183346
+skinparam nodesep 18
+skinparam ranksep 18
+skinparam rectangle {
+  BackgroundColor #F1F5F7
+  BorderColor #8599A6
+  RoundCorner 10
+  BackgroundColor<<key>> #E1F2EB
+  BorderColor<<key>> #467A67
+}
+hide stereotype
+
+title Влияние и интерес к пилоту Africa Delivery
+caption Влияние растёт снизу вверх ↑     ·     Интерес растёт слева направо →
+
+' Верхний ряд — участники, способные изменить решение или остановить операцию.
+rectangle occasional [
+<b>Высокое влияние · эпизодический интерес</b>
+Регуляторы стран — правовые ограничения
+Совет директоров — возможность on-prem
+Адаезе Нвосу — правовое заключение
+Платёжные и логистические партнёры — условия услуг
+]
+rectangle ongoing <<key>> [
+<b>Высокое влияние · постоянный интерес</b>
+<b>К. Орлов</b> — акционер, решения по всему проекту
+Анна Вебер — бюджет и закупки
+Марк Лефевр — бизнес, Раджеш Менон — техника
+София Алмейда — обязательства кампании
+]
+
+' Нижний ряд — участники с ограниченным текущим влиянием.
+rectangle former [
+<b>Низкое влияние · участие завершено</b>
+Том Брэдли — бывший менеджер продукта
+]
+rectangle users [
+<b>Умеренное или низкое влияние · постоянный интерес</b>
+Шесть контракторов — оценка трудоёмкости
+Покупатели и продавцы — опыт покупки и выплаты
+]
+
+' Связи задают только положение четырёх ячеек.
+occasional -[hidden]right-> ongoing
+former     -[hidden]right-> users
+occasional -[hidden]down-> former
+ongoing    -[hidden]down-> users
+@enduml
