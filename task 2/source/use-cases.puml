@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam dpi 135
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 27
+skinparam ranksep 32
+skinparam actorFontColor #1C3446
+skinparam usecase { 
+ BackgroundColor #EDF5F3
+ BorderColor #3B716D
+ FontColor #172F40
+}
+title Africa Delivery · сценарии первого релиза
+actor "Покупатель" as buy
+actor "Продавец" as sell
+actor "Оператор\nплощадки" as op
+actor "CEO" as ceo
+rectangle "Africa Delivery  /  Нигерия и Кения" {
+ usecase "Найти товар в каталоге" as cat
+ usecase "Оформить и оплатить заказ\nв приложении или по коду USSD" as order
+ usecase "Узнать статус заказа\nв кабинете или по SMS/USSD" as track
+ usecase "Запросить возврат" as request
+ usecase "Проверить продавца\nи допустить товар" as approve
+ usecase "Подтвердить наличие\nчерез WhatsApp" as stock
+ usecase "Передать заказ перевозчику\nи подтвердить выдачу" as ship
+ usecase "Сверить платёж и подтвердить\nзачисление продавцу" as settle
+ usecase "Разобрать обращение\nи провести возврат" as refund
+ usecase "Посмотреть продажи\nи выплаты по странам" as report
+}
+actor "Лицензированный\nплатёжный партнёр" as psp
+actor "Перевозчик" as carrier
+buy -- cat
+buy -- order
+order -- psp
+buy -- track
+buy -- request
+sell -- stock
+op -- approve
+op -- ship
+ship -- carrier
+op -- settle
+settle -- psp
+op -- refund
+refund -- psp
+ceo -- report
+@enduml

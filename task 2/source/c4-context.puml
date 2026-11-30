@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+skinparam dpi 130
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 42
+skinparam ranksep 42
+title Africa Delivery · контекст системы\n<size:12>Пилот в Нигерии и Кении</size>
+
+Person(buyer, "Покупатель", "Смартфон или кнопочный телефон")
+Person(seller, "Продавец", "Товар, наличие и выплата")
+Person(ops, "Оператор площадки", "Проверка продавцов, сверка и возвраты")
+Person(ceo, "CEO", "Результаты продаж по странам")
+
+System(ad, "Africa Delivery", "Принимает заказ, учитывает деньги и выдачу.\nКаждая страна ведёт свои операции.")
+System_Ext(mp, "M-Pesa", "Платёжный партнёр · Кения")
+System_Ext(fw, "Flutterwave", "Платёжный партнёр · Нигерия")
+System_Ext(ps, "Paystack", "Резервный кандидат · после пилота")
+System_Ext(box, "Sendbox", "Кандидат на доставку · Нигерия")
+System_Ext(sdy, "Sendy", "Кандидат из кейса · Кения")
+System_Ext(wa, "WhatsApp Business API", "Канал продавцов")
+System_Ext(sms, "SMS/USSD-шлюз", "Сеансы USSD и сервисные SMS")
+
+Rel(buyer, ad, "Оформляет заказ, смотрит статус")
+Rel(seller, ad, "Подтверждает товар и наличие")
+Rel(ops, ad, "Проверяет, сверяет, оформляет возврат")
+Rel(ceo, ad, "Смотрит агрегаты заказов и выплат")
+Rel(ad, mp, "Запрашивает оплату и выплату,\nсверяет результат")
+Rel(ad, fw, "Передаёт платёж, сверяет\nзачисление и возврат")
+Rel(ad, ps, "После допуска: платежи и сверка")
+Rel(ad, box, "Передаёт отправление,\nполучает статусы")
+Rel(ad, sdy, "При допуске: заявка,\nприём и выдача")
+Rel(ad, wa, "Получает ответы продавца,\nотправляет уведомления")
+Rel(ad, sms, "Обрабатывает USSD,\nотправляет код и статус")
+@enduml
