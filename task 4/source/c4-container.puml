@@ -1,0 +1,48 @@
+@startuml
+!include <C4/C4_Container>
+' Bundled with PlantUML. No remote includes.
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 32
+skinparam ranksep 38
+skinparam shadowing false
+title Africa Delivery · C4 Container\nОдин продукт, раздельные страновые развёртывания
+
+Boundary(ng, "Нигерия · пилот", "Layer3Cloud") {
+ Person(nguser, "Покупатель / оператор NG", "Страновой клиент")
+ Container(ngapp, "Маркетплейс NG", "Go · OCI", "Заказ, расчёты, согласия, уведомления, экспорт")
+ ContainerDb(ngdb, "Ядро NG", "PostgreSQL", "Заказы, ledger, согласия, outbox")
+ Container(ngobj, "Архив NG", "Объектное хранилище", "Вложения, копии и аудит")
+ System_Ext(ngext, "Партнёры NG", "PSP, перевозчик, местный шлюз")
+ Rel_D(nguser, ngapp, "Заказ / статус", "HTTPS, местный шлюз")
+ Rel_D(ngapp, ngdb, "Читает и пишет", "SQL/TLS")
+ Rel_D(ngapp, ngobj, "Документы и аудит", "TLS")
+ Rel_D(ngapp, ngext, "Оплата, доставка, SMS", "API/TLS")
+}
+Boundary(ke, "Кения · пилот", "Telkom Kenya") {
+ Person(keuser, "Покупатель / оператор KE", "Страновой клиент")
+ Container(keapp, "Маркетплейс KE", "Go · тот же OCI", "Заказ, расчёты, согласия, уведомления, экспорт")
+ ContainerDb(kedb, "Ядро KE", "PostgreSQL", "Заказы, ledger, согласия, outbox")
+ Container(keobj, "Архив KE", "Объектное хранилище", "Вложения, копии и аудит")
+ System_Ext(keext, "Партнёры KE", "PSP, перевозчик, местный шлюз")
+ Rel_D(keuser, keapp, "Заказ / статус", "HTTPS, местный шлюз")
+ Rel_D(keapp, kedb, "Читает и пишет", "SQL/TLS")
+ Rel_D(keapp, keobj, "Документы и аудит", "TLS")
+ Rel_D(keapp, keext, "Оплата, доставка, SMS", "API/TLS")
+}
+Boundary(za, "ЮАР · Йоханнесбург", "Google Cloud") {
+ Container(report, "Отчёт CEO", "Статический отчёт · HTTPS", "Только одобренные анонимные показатели")
+ Container(zaapp, "Маркетплейс ZA", "Go · вторая волна", "Приём персональных операций выключен")
+ ContainerDb(zadb, "Хранилища ZA", "PostgreSQL и объекты · план", "Местные записи и копии второй волны")
+ Rel_D(zaapp, zadb, "После допуска", "SQL/TLS, HTTPS")
+}
+Person(ceo, "CEO", "Читает утверждённые показатели")
+Rel_D(ngapp, report, "Агрегаты NG", "HTTPS / по разрешению")
+Rel_D(keapp, report, "Агрегаты KE", "HTTPS / по разрешению")
+Rel_D(ceo, report, "Смотрит отчёт", "HTTPS")
+legend bottom
+  <#438DD5>   Контейнер Africa Delivery     <#999999>   Внешняя система
+  Границы обозначают географию. Разрешения проверяются до отправки в отчёт.
+endlegend
+@enduml

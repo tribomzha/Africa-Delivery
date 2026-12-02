@@ -1,0 +1,34 @@
+@startuml
+' Standard PlantUML deployment diagram; no custom fonts or external includes are required.
+top to bottom direction
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 45
+skinparam ArrowColor #47667B
+skinparam ArrowFontSize 13
+skinparam node {
+  BackgroundColor #EBF3F7
+  BorderColor #3C647A
+}
+skinparam rectangle {
+  BackgroundColor #F7F9FA
+  BorderColor #7C909D
+}
+title Africa Delivery · Deployment Diagram\nПлощадки пилота и переход на резерв
+
+frame "Страновой контур · разворачивается отдельно в NG и KE" {
+  rectangle "Страновой домен и входы A/B\nHTTPS, USSD/SMS и callback PSP" as entry
+  node "<b>ЦОД A · основная площадка</b>\nЛагос (NG)   /   Найроби (KE)\n----\nДва местных входа и реплики Go\nPostgreSQL: 1 писатель + 2 кандидата\nСинхронный WAL, кворум 2/3 и fencing\nМестные объекты, аудит, сервис ключей" as a
+  node "<b>ЦОД B · резервная площадка</b>\nАбуджа (NG)   /   Момбаса (KE)\n----\nРезерв вычислений, вход и образ Go\nИзолированный журнал подтверждений\nКопии, WAL, вложения и ключи в стране\nНезависимая проба и вызов дежурного" as b
+  node "<b>Независимый местный домен C</b>\nРезерв журнала и архива для режима DR\nОтдельные доступ, ключи и ёмкость\nБез полного дубликата приложения" as c
+  entry -down-> a : обычно
+  entry ..> b : после изоляции A
+  a -right-> b : намерения и ACK\nкопии, WAL, объекты
+  b -down-> c : после потери A\nзащита новых записей
+}
+node "<b>ЮАР · Google Cloud Johannesburg</b>\nПилот: региональный объект отчёта CEO\n----\nВторая волна: местный вход, Go в ≥2 зонах,\nБД с зональной HA, местные объекты и ключи" as za
+a ..> za : одобренные анонимные показатели
+@enduml
