@@ -1,0 +1,100 @@
+@startuml
+' Автономная диаграмма PlantUML. Источники — А1–А7, Task2, Task3 и Task4.
+title Africa Delivery  /  Поток ценности
+caption Пилот 15 октября 2026  ·  Нигерия и Кения  ·  C01–C14 из capability-map.md
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam titleFontColor #163743
+skinparam titleFontSize 23
+skinparam captionFontColor #475E65
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam dpi 125
+skinparam ArrowColor #42676C
+skinparam activity {
+  BackgroundColor #EAF5F2
+  BorderColor #4F857C
+  FontColor #163B38
+  DiamondBackgroundColor #FFF3D9
+  DiamondBorderColor #AD8237
+  DiamondFontColor #5C451D
+  StartColor #316D65
+  EndColor #316D65
+  BarColor #42676C
+}
+skinparam partition {
+  BackgroundColor #FAFCFC
+  BorderColor #B8CECC
+  FontColor #234F52
+}
+skinparam note {
+  BackgroundColor #F0F3FA
+  BorderColor #B0BCD2
+  FontColor #263C5C
+}
+
+start
+partition "1. Предложение становится доступным" {
+  :**C01 · Допуск продавца**
+  **C02 · Управление ассортиментом**
+  Проверенный продавец и SKU с ценой;
+  :**C03 · Доступ покупателя**
+  Покупатель выбирает товар в витрине
+  или вводит его код через USSD/SMS;
+  note right
+    **C14 · Привлечение и удержание**
+    Ссылка из рекламы или внешнего
+    эфира ведёт на ту же карточку.
+  end note
+}
+partition "2. Покупатель оплачивает заказ" {
+  :**C04 · Управление заказом и резервом**
+  Подтверждены цена, остаток и номер заказа;
+  note right
+    **C13 · Оптовые продажи / М12**
+    Оптовая цена и счёт используют
+    тот же контракт заказа.
+  end note
+  :**C05 · Приём оплаты**
+  Партнёр принимает платёжную попытку;
+  while (Исход пока неизвестен?) is (да)
+    #FFF3DC:Сохранить статус «ожидает».
+    Сверить с тем же PSP по исходному ключу;
+  endwhile (нет)
+  if (PSP подтвердил списание?) then (да)
+  else (отказ)
+    #FFF3DC:Снять резерв товара
+    и сообщить об отказе покупателю;
+    stop
+  endif
+}
+partition "3. Площадка исполняет два обязательства" {
+  fork
+    :**C06 · Расчёты и сверка**
+    PSP перечисляет деньги продавцу.
+    Выписка подтверждает сумму и T+0;
+  fork again
+    :**C07 · Организация доставки**
+    Перевозчик забирает и вручает посылку.
+    Квитанция подтверждает вручение;
+  end fork
+  :Деньги у продавца, покупка у клиента.
+  Оба результата сохранены по номеру заказа;
+}
+if (Покупатель запросил возврат?) then (да)
+  #FFF3DC:**C08 · Возвраты и споры**
+  Оператор регистрирует обращение. Перевозчик
+  подтверждает возврат, PSP возвращает деньги;
+  :**C06 · Финансовая сверка**
+  Возврат отражён в выписке и обязательстве;
+else (нет)
+endif
+stop
+
+legend bottom center
+  **На всех этапах**
+  **C09**  Уведомления и статус по мере событий     **C10**  Агрегаты для CEO
+  **C11**  Данные и согласия внутри страны              **C12**  Дежурство и восстановление
+endlegend
+@enduml
